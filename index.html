@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHARE KNOWLEDGE</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f7ff;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      text-align: center;
+      background: #0077ff;
+      color: white;
+      padding: 1rem;
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    main {
+      display: flex;
+      height: calc(100vh - 80px);
+    }
+    aside {
+      width: 20%;
+      padding: 1rem;
+      background: white;
+      border-right: 2px solid #e0e0e0;
+      overflow-y: auto;
+    }
+    aside h3 {
+      margin-top: 0;
+      color: #0077ff;
+      text-align: center;
+    }
+    #subjectsBox {
+      border-left: 2px solid #e0e0e0;
+    }
+    #content {
+      flex: 1;
+      padding: 1rem 2rem;
+      overflow-y: auto;
+    }
+    nav {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    nav button {
+      background: #0077ff;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      margin: 0.2rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    nav button:hover {
+      background: #005ecc;
+    }
+    .box {
+      background: white;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    input, textarea {
+      width: 100%;
+      margin: 0.4rem 0 1rem;
+      padding: 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 0.5rem;
+      text-align: left;
+    }
+    th {
+      background: #0077ff;
+      color: white;
+    }
+    .video-list video {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+    }
+    #thankMsg {
+      text-align: center;
+      color: green;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>SHARE KNOWLEDGE</header>
+  <main>
+    <aside id="namesBox">
+      <h3>Students</h3>
+      <ul id="nameList"></ul>
+    </aside>
+    <aside id="subjectsBox">
+      <h3>Subjects</h3>
+      <ul id="subjectList"></ul>
+    </aside>
+    <section id="content">
+      <nav>
+        <button onclick="showSection('register')">Register</button>
+        <button onclick="showSection('upload')">Upload</button>
+        <button onclick="showSection('overview')">Overview</button>
+        <button onclick="showSection('report')">Report Abuse</button>
+        
+      </nav>
+
+      <!-- REGISTER -->
+      <div id="register" class="box section">
+        <h2>Register Student</h2>
+        <label>Name:</label>
+        <input type="text" id="studentName" placeholder="Enter name" />
+        <label>Subject / Badge:</label>
+        <input type="text" id="studentSubject" placeholder="Enter subject" />
+        <button onclick="registerStudent()">Register</button>
+      </div>
+
+      <!-- UPLOAD -->
+      <div id="upload" class="box section" style="display:none;">
+        <h2>VIDEO</h2>
+        <div style="display:flex;gap:1rem;">
+          <div style="flex:1;">
+            <h3>Other Videos</h3>
+            <div class="video-list" id="videoList"></div>
+          </div>
+          <div style="flex:1;">
+            <h3>Your Video Upload</h3>
+            <input type="text" id="uploaderName" placeholder="Your name" />
+            <input type="text" id="videoTitle" placeholder="Video title" />
+            <input type="file" id="videoFile" accept="video/*" />
+            <button onclick="uploadVideo()">Upload</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERVIEW -->
+      <div id="overview" class="box section" style="display:none;">
+        <h2>Overview</h2>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Batch / Subject</th></tr>
+          </thead>
+          <tbody id="overviewTable"></tbody>
+        </table>
+      </div>
+
+      <!-- REPORT -->
+      <div id="report" class="box section" style="display:none;">
+        <h2>Report Abuse</h2>
+        <form id="reportForm" action="https://formsubmit.co/s.25.101@slps.one" method="POST" target="_blank">
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="_subject" value="New Abuse Report - Share Knowledge" />
+          <textarea id="problemText" name="problem" placeholder="Write your difficulty here..." required></textarea>
+          <input type="text" id="problemName" name="name" placeholder="Your name" required />
+          <button type="submit">Submit</button>
+        </form>
+        <div id="thankMsg" style="display:none;">THX FOR SHARING PROBLEM</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Restore data from localStorage
+    let students = JSON.parse(localStorage.getItem('students')) || [];
+    let videos = JSON.parse(localStorage.getItem('videos')) || [];
+
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+      document.getElementById(id).style.display = 'block';
+    }
+
+    function registerStudent() {
+      const name = document.getElementById('studentName').value.trim();
+      const subject = document.getElementById('studentSubject').value.trim();
+      if (!name || !subject) {
+        alert('Please fill both fields.');
+        return;
+      }
+      students.push({ name, subject });
+      localStorage.setItem('students', JSON.stringify(students));
+      updateLists();
+      alert('Registered Successfully!');
+      document.getElementById('studentName').value = '';
+      document.getElementById('studentSubject').value = '';
+    }
+
+    function updateLists() {
+      const nameList = document.getElementById('nameList');
+      const subjectList = document.getElementById('subjectList');
+      const overview = document.getElementById('overviewTable');
+      nameList.innerHTML = '';
+      subjectList.innerHTML = '';
+      overview.innerHTML = '';
+      students.forEach(s => {
+        const li1 = document.createElement('li');
+        li1.textContent = s.name;
+        nameList.appendChild(li1);
+        const li2 = document.createElement('li');
+        li2.textContent = s.subject;
+        subjectList.appendChild(li2);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${s.name}</td><td>${s.subject}</td>`;
+        overview.appendChild(tr);
+      });
+    }
+
+    function uploadVideo() {
+      const uploader = document.getElementById('uploaderName').value.trim();
+      const title = document.getElementById('videoTitle').value.trim();
+      const fileInput = document.getElementById('videoFile');
+      const file = fileInput.files[0];
+      if (!uploader || !title || !file) {
+        alert('Please fill all fields and choose a video.');
+        return;
+      }
+
+      const url = URL.createObjectURL(file);
+      videos.push({ uploader, title, url });
+      localStorage.setItem('videos', JSON.stringify(videos));
+      updateVideoList();
+      alert('Uploaded Successfully!');
+      document.getElementById('uploaderName').value = '';
+      document.getElementById('videoTitle').value = '';
+      fileInput.value = '';
+    }
+
+    function updateVideoList() {
+  const list = document.getElementById('videoList');
+  list.innerHTML = '';
+  videos.forEach((v, index) => {
+    const div = document.createElement('div');
+    div.style.marginBottom = "1rem";
+    div.innerHTML = `
+      <strong>${v.title}</strong><br><em>by ${v.uploader}</em><br>
+      <video controls src="${v.url}"></video><br>
+      <button onclick="deleteVideo(${index})" style="background:red;color:white;border:none;padding:0.3rem 0.7rem;border-radius:6px;cursor:pointer;">Delete</button>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function deleteVideo(index) {
+  if (confirm("Are you sure you want to delete this video?")) {
+    videos.splice(index, 1);
+    localStorage.setItem('videos', JSON.stringify(videos));
+    updateVideoList();
+  }
+}
+    
+    // Load lists initially
+    updateLists();
+    updateVideoList();
+
+    // REPORT FORM
+    document.getElementById('reportForm').addEventListener('submit', function() {
+      setTimeout(() => {
+        document.getElementById('reportForm').style.display = 'none';
+        document.getElementById('thankMsg').style.display = 'block';
+      }, 500);
+    });
+  </script>
+</body>
+</html>
